@@ -1,0 +1,32 @@
+name: Uptime
+
+# One job, one billed minute per run. This replaced two identical "API smoke"
+# workflows that ran on a 6-hourly cron in ctfg-website and
+# ctfg-website-homepage and cost 246 billed minutes a month between them: every
+# Actions job is billed rounded up to a whole minute, so two workflows on the
+# same tick cost twice as much as one workflow doing both checks.
+#
+# The detailed suites still live in those repos on workflow_dispatch. This
+# workflow answers only the cheap question: are the public endpoints up.
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: 'Target file to check'
+        required: false
+        default: targets.txt
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check targets
+        run: bash check.sh "${{ github.event.inputs.targets || 'targets.txt' }}"

@@ -1,0 +1,24 @@
+# One target per line: <expected-status> <url> [json]
+#
+# The status is asserted exactly and redirects are NOT followed, so a host that
+# starts redirecting somewhere new fails loudly instead of passing quietly.
+# A 2xx target with an empty body also fails: app.civictech.guide answers 200
+# with HTML for every path, including /api/v1, so "responds" is not "works".
+# A third column of "json" additionally requires the body to parse as JSON.
+
+# --- production (civictech.guide is the server named in the API spec) ---
+200  https://civictech.guide/
+200  https://civictech.guide/llms.txt
+200  https://civictech.guide/api/openapi.json                     json
+200  https://civictech.guide/api/v1/categories                    json
+301  https://directory.civictech.guide/
+
+# --- staging ---
+200  https://staging-directory.civictech.guide/
+200  https://staging-directory.civictech.guide/llms.txt
+200  https://staging-directory.civictech.guide/api/openapi.json   json
+200  https://staging-directory.civictech.guide/api/v1/categories  json
+
+# Not checked here: /api/mcp answers as text/event-stream and holds the
+# connection open, so a plain curl probe can only ever time out. It needs a
+# protocol-aware client; the per-repo smoke suites cover it.
