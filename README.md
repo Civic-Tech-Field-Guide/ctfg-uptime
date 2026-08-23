@@ -27,10 +27,17 @@ Edit `targets.txt`. One line per target:
 - The status is asserted exactly. Redirects are **not** followed, so
   `301 https://directory.civictech.guide/` fails if that host ever starts
   answering something else.
-- A `2xx` target with an empty body fails. `app.civictech.guide` answers `200`
-  with HTML for every path, including `/api/v1`, so "responds" is not "works".
-- The optional third column `json` additionally requires the body to parse as
-  JSON.
+- A `2xx` target with an empty body fails.
+- Optional third column:
+  - `json` requires the body to parse as JSON.
+  - `has:<text>` requires the body to contain `<text>` (rest of the line).
+
+`has:` exists for `app.civictech.guide`, which is the Softr-hosted app rather
+than the directory API. Softr answers `200` on any path and serves its own
+"Page not found" page, so the status code carries no information there: the root
+returns `<title>Explore the Civic Tech Field Guide</title>` and an unknown path
+returns `<title>Page not found</title>`, both with a `200`. The page title is
+the only thing worth asserting.
 
 Failures turn the run red, which sends the usual GitHub notification. Each
 target gets one retry three seconds later, so a single blip does not alert.
@@ -40,6 +47,15 @@ target gets one retry three seconds later, so a single blip does not alert.
 ```sh
 ./check.sh targets.txt
 ```
+
+## Which host is which
+
+- `civictech.guide` is production for the directory API. It is the host named in
+  `servers[]` of the live spec.
+- `directory.civictech.guide` `301`s to `civictech.guide`. The redirect itself is
+  asserted so a silent change of target fails.
+- `app.civictech.guide` is the Softr-hosted app, a separate product surface.
+- `staging-directory.civictech.guide` is staging for the directory API.
 
 ## Known gap
 

@@ -39,9 +39,20 @@ while read -r want url extra; do
     case "$want" in
       2*) [ -s "$body" ] || got="$got with an empty body" ;;
     esac
-    if [ "${extra:-}" = "json" ] && ! jq empty "$body" 2>/dev/null; then
-      got="$got but body is not JSON"
-    fi
+    case "${extra:-}" in
+      json)
+        jq empty "$body" 2>/dev/null || got="$got but body is not JSON" ;;
+      has:*)
+        # For hosts that answer 200 whatever you ask for, the body is the only
+        # signal. Softr does this: app.civictech.guide serves its own
+        # "Page not found" page with a 200 on any unknown path.
+        want_text="${extra#has:}"
+        grep -qF -- "$want_text" "$body" \
+          || got="$got but body is missing \"$want_text\"" ;;
+      '') ;;
+      *)
+        got="unknown assertion \"${extra}\" in targets file" ;;
+    esac
   fi
 
   if [ "$got" = "$want" ]; then

@@ -2,9 +2,11 @@
 #
 # The status is asserted exactly and redirects are NOT followed, so a host that
 # starts redirecting somewhere new fails loudly instead of passing quietly.
-# A 2xx target with an empty body also fails: app.civictech.guide answers 200
-# with HTML for every path, including /api/v1, so "responds" is not "works".
-# A third column of "json" additionally requires the body to parse as JSON.
+# A 2xx target with an empty body also fails.
+#
+# Optional third column:
+#   json           the body must parse as JSON
+#   has:<text>     the body must contain <text> (rest of the line)
 
 # --- production (civictech.guide is the server named in the API spec) ---
 200  https://civictech.guide/
@@ -12,6 +14,11 @@
 200  https://civictech.guide/api/openapi.json                     json
 200  https://civictech.guide/api/v1/categories                    json
 301  https://directory.civictech.guide/
+
+# The Softr-hosted app. Softr answers 200 on any path and serves its own
+# "Page not found" page, so the status code carries no information here and the
+# page title is the only thing worth asserting.
+200  https://app.civictech.guide/   has:Explore the Civic Tech Field Guide
 
 # --- staging ---
 200  https://staging-directory.civictech.guide/
