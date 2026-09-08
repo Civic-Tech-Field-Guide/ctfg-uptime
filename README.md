@@ -55,7 +55,9 @@ target gets one retry three seconds later, so a single blip does not alert.
 - `directory.civictech.guide` `301`s to `civictech.guide`. The redirect itself is
   asserted so a silent change of target fails.
 - `app.civictech.guide` is the Softr-hosted app, a separate product surface.
-- `staging-directory.civictech.guide` is staging for the directory API.
+- `staging-directory.civictech.guide` is no longer checked. It served the same app as
+  the apex during the migration and is being retired; every target it covered has an
+  apex equivalent above, so dropping it loses no coverage.
 
 ## Known gap
 
