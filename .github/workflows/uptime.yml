@@ -19,6 +19,9 @@ on:
         required: false
         default: targets.txt
 
+permissions:
+  contents: read
+
 concurrency:
   group: uptime
   cancel-in-progress: true
@@ -28,5 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Check targets
-        run: bash check.sh "${{ github.event.inputs.targets || 'targets.txt' }}"
+        # Through env, not pasted into the script, so a hand-typed input stays a filename.
+        env:
+          TARGETS: ${{ github.event.inputs.targets || 'targets.txt' }}
+        run: bash check.sh "$TARGETS"
